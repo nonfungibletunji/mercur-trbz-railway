@@ -4,5 +4,6 @@
   "description": "Multi-vendor marketplace on Medusa: admin, seller panel and storefront",
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/mercur/main/icon.svg",
-  "id": "39e8c329-59d2-42b9-a73d-8a08e2b67177"
+  "id": "39e8c329-59d2-42b9-a73d-8a08e2b67177",
+  "published": true
 }
