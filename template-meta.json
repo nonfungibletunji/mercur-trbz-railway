@@ -1,0 +1,7 @@
+{
+  "name": "Mercur",
+  "short_name": "Marketplace",
+  "description": "Multi-vendor marketplace on Medusa: admin, seller panel and storefront",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/mercur/main/icon.svg"
+}

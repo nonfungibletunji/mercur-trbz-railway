@@ -1,0 +1,129 @@
+{
+  "services": {
+    "1a2efbaf-628a-4249-ae85-c1d8e3fa8dd5": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/mercur/main/icon.svg",
+      "name": "Mercur",
+      "build": {},
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": { "image": "ghcr.io/two-workspaces/mercur:IMAGE_TAG" },
+      "networking": { "serviceDomains": { "<hasDomain>": {} } },
+      "volumeMounts": {
+        "479ad3a0-d3d3-4007-8994-84ec763843a8": { "mountPath": "/app/static" }
+      },
+      "variables": {
+        "PORT": { "defaultValue": "9000", "description": "Port the Mercur API and panels listen on. Leave it at 9000.", "isOptional": false },
+        "MEDUSA_WORKER_MODE": { "defaultValue": "server", "description": "This service serves the API and the panels; the Worker service runs background jobs.", "isOptional": false },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": { "defaultValue": "600", "description": "The first boot migrates and seeds the database before /health answers.", "isOptional": false },
+        "MERCUR_BACKEND_URL": { "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}", "description": "Public address of this service, written into the admin and vendor panels on every start. Set it to your custom domain when you add one.", "isOptional": false },
+        "STORE_CORS": { "defaultValue": "https://${{Storefront.RAILWAY_PUBLIC_DOMAIN}}", "description": "Storefront address allowed to call the store API. Add your custom domain here, comma-separated.", "isOptional": false },
+        "MEDUSA_ADMIN_EMAIL": { "defaultValue": "admin@example.com", "description": "Email of the marketplace admin, created on the first boot. Change it to yours before deploying.", "isOptional": false },
+        "MEDUSA_ADMIN_PASSWORD": { "defaultValue": "${{secret(20, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}", "description": "Generated admin password; copy it from here to sign in at /dashboard. Only used on the first boot.", "isOptional": false },
+        "MERCUR_SEED_DEMO": { "defaultValue": "true", "description": "Seed the demo marketplace on the first boot: regions, a sales channel, the storefront's API key and three sellers with products. Set false for an empty store (then create a publishable API key yourself).", "isOptional": false },
+        "MERCUR_SEED_SELLER_PASSWORD": { "defaultValue": "${{secret(20, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}", "description": "Generated password of the demo sellers (seller@mercur.dev and the others) in the vendor panel at /seller. Only used when seeding.", "isOptional": false },
+        "DATABASE_URL": { "defaultValue": "postgresql://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}", "description": "Postgres on the private network", "isOptional": false },
+        "REDIS_URL": { "defaultValue": "redis://default:${{Redis.REDIS_PASSWORD}}@${{Redis.RAILWAY_PRIVATE_DOMAIN}}:6379?family=0", "description": "Redis on the private network: events, workflows, locks and cache shared with the Worker", "isOptional": false },
+        "JWT_SECRET": { "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}", "description": "Signs login tokens. Generated; never share it.", "isOptional": false },
+        "COOKIE_SECRET": { "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}", "description": "Signs session cookies. Generated; never share it.", "isOptional": false },
+        "STOREFRONT_REVALIDATE_URL": { "defaultValue": "http://${{Storefront.RAILWAY_PRIVATE_DOMAIN}}:8000/api/revalidate", "description": "The storefront's cache refresh hook, called when products or offers change", "isOptional": false },
+        "STOREFRONT_REVALIDATE_SECRET": { "defaultValue": "${{secret(40, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}", "description": "Shared with the storefront so only this backend can refresh its cache", "isOptional": false }
+      }
+    },
+    "4b52fd4b-3f08-44f5-b9e3-59b77a4911e4": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/mercur/main/icon.svg",
+      "name": "Worker",
+      "build": {},
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": { "image": "ghcr.io/two-workspaces/mercur:IMAGE_TAG" },
+      "networking": { "serviceDomains": {} },
+      "variables": {
+        "PORT": { "defaultValue": "9000", "description": "Internal port. Leave it at 9000.", "isOptional": false },
+        "MEDUSA_WORKER_MODE": { "defaultValue": "worker", "description": "Runs subscribers, scheduled jobs and workflow steps for the Mercur service.", "isOptional": false },
+        "MERCUR_BACKEND_URL": { "defaultValue": "${{Mercur.MERCUR_BACKEND_URL}}", "description": "Same public address as the Mercur service (used in links in emails)", "isOptional": false },
+        "STORE_CORS": { "defaultValue": "${{Mercur.STORE_CORS}}", "description": "Same as the Mercur service", "isOptional": false },
+        "DATABASE_URL": { "defaultValue": "${{Mercur.DATABASE_URL}}", "description": "Same database as the Mercur service", "isOptional": false },
+        "REDIS_URL": { "defaultValue": "${{Mercur.REDIS_URL}}", "description": "Same Redis as the Mercur service", "isOptional": false },
+        "JWT_SECRET": { "defaultValue": "${{Mercur.JWT_SECRET}}", "description": "Same as the Mercur service", "isOptional": false },
+        "COOKIE_SECRET": { "defaultValue": "${{Mercur.COOKIE_SECRET}}", "description": "Same as the Mercur service", "isOptional": false },
+        "STOREFRONT_REVALIDATE_URL": { "defaultValue": "${{Mercur.STOREFRONT_REVALIDATE_URL}}", "description": "Same as the Mercur service", "isOptional": false },
+        "STOREFRONT_REVALIDATE_SECRET": { "defaultValue": "${{Mercur.STOREFRONT_REVALIDATE_SECRET}}", "description": "Same as the Mercur service", "isOptional": false }
+      }
+    },
+    "85f3f509-8b5a-436d-aa31-b973a020442a": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/mercur/main/icon.svg",
+      "name": "Storefront",
+      "build": {},
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/robots.txt",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": { "image": "ghcr.io/two-workspaces/mercur-storefront:IMAGE_TAG" },
+      "networking": { "serviceDomains": { "<hasDomain>": {} } },
+      "variables": {
+        "PORT": { "defaultValue": "8000", "description": "Port the storefront listens on. Leave it at 8000.", "isOptional": false },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": { "defaultValue": "900", "description": "On the first boot the storefront waits for the backend to seed its API key.", "isOptional": false },
+        "MEDUSA_BACKEND_URL": { "defaultValue": "${{Mercur.MERCUR_BACKEND_URL}}", "description": "Public address of the Mercur backend (product images are loaded from it)", "isOptional": false },
+        "NEXT_PUBLIC_BASE_URL": { "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}", "description": "Public address of this storefront. Set it to your custom domain when you add one.", "isOptional": false },
+        "NEXT_PUBLIC_SITE_NAME": { "defaultValue": "Mercur Marketplace", "description": "Shop name shown in titles and the header", "isOptional": false },
+        "NEXT_PUBLIC_SITE_DESCRIPTION": { "defaultValue": "A multi-vendor marketplace", "description": "Shop description for search engines", "isOptional": false },
+        "NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY": { "defaultValue": "", "description": "Leave empty to use the key the demo seed creates (read from the database). Set it to use another publishable key from the admin panel.", "isOptional": true },
+        "NEXT_PUBLIC_STRIPE_KEY": { "defaultValue": "", "description": "Stripe publishable key, if you add Stripe payments to the backend", "isOptional": true },
+        "DATABASE_URL": { "defaultValue": "${{Mercur.DATABASE_URL}}", "description": "Read once at boot to find the publishable API key", "isOptional": false },
+        "REVALIDATE_SECRET": { "defaultValue": "${{Mercur.STOREFRONT_REVALIDATE_SECRET}}", "description": "Lets the backend refresh this storefront's cache when products change", "isOptional": false }
+      }
+    },
+    "696716e4-b0fb-4e0b-9cf5-345d88fec364": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": { "image": "postgres:17.12-alpine" },
+      "networking": { "serviceDomains": {} },
+      "volumeMounts": {
+        "35e22d1f-9c71-48a8-acfb-ae11e9f271a7": { "mountPath": "/var/lib/postgresql/data" }
+      },
+      "variables": {
+        "POSTGRES_DB": { "defaultValue": "mercur", "description": "Database name", "isOptional": false },
+        "POSTGRES_USER": { "defaultValue": "mercur", "description": "Database user", "isOptional": false },
+        "POSTGRES_PASSWORD": { "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}", "description": "Generated database password", "isOptional": false },
+        "PGDATA": { "defaultValue": "/var/lib/postgresql/data/pgdata", "description": "Data subdirectory, which keeps Postgres happy on Railway volumes", "isOptional": false },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": { "defaultValue": "60", "description": "Time for Postgres to shut down cleanly on redeploy", "isOptional": false }
+      }
+    },
+    "c8527773-5642-47ce-87a2-cfa4c90aea1d": {
+      "icon": "https://devicons.railway.app/i/redis.svg",
+      "name": "Redis",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c \"rm -rf /data/lost+found && exec docker-entrypoint.sh redis-server --requirepass $REDIS_PASSWORD --maxmemory-policy noeviction --appendonly yes --dir /data\"",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": { "image": "redis:8.12.0-alpine" },
+      "networking": { "serviceDomains": {} },
+      "volumeMounts": {
+        "905ec205-355a-4805-903f-9d6c1688f5a6": { "mountPath": "/data" }
+      },
+      "variables": {
+        "REDIS_PASSWORD": { "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}", "description": "Generated Redis password", "isOptional": false }
+      }
+    }
+  }
+}
