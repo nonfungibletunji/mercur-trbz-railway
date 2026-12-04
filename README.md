@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/marketplace?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=mercur)
 
-Mercur is an open-source multi-vendor marketplace platform built on Medusa, a self-hosted alternative to Mirakl or Sharetribe. Sellers sign up, list offers and manage their orders in their own vendor panel; you run the marketplace from the admin panel, approve sellers and set commissions; customers buy from many sellers in one cart on the storefront. This template runs Mercur 2.4.1 on Railway as the full stack Mercur's own installer sets up: the backend with both panels, a background worker, the Next.js storefront, Postgres and Redis, with a demo marketplace seeded on the first boot.
+[Mercur](https://github.com/mercurjs/mercur) is an open-source multi-vendor marketplace platform built on Medusa, a self-hosted alternative to Mirakl or Sharetribe. Sellers sign up, list offers and manage their orders in their own vendor panel; you run the marketplace from the admin panel, approve sellers and set commissions; customers buy from many sellers in one cart on the storefront. This template runs Mercur 2.4.1 on Railway as the full stack Mercur's own installer sets up: the backend with both panels, a background worker, the Next.js storefront, Postgres and Redis, with a demo marketplace seeded on the first boot.
 
 This is a community template, not made or supported by the Mercur authors.
 
