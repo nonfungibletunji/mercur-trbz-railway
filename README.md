@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/marketplace?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=mercur)
 
-[Mercur](https://github.com/mercurjs/mercur) is an open-source multi-vendor marketplace platform built on Medusa, a self-hosted alternative to Mirakl or Sharetribe. Sellers sign up, list offers and manage their orders in their own vendor panel; you run the marketplace from the admin panel, approve sellers and set commissions; customers buy from many sellers in one cart on the storefront. This template runs Mercur 2.4.1 on Railway as the full stack Mercur's own installer sets up: the backend with both panels, a background worker, the Next.js storefront, Postgres and Redis, with a demo marketplace seeded on the first boot.
+[Mercur](https://github.com/mercurjs/mercur) is an open-source multi-vendor marketplace platform built on Medusa, a self-hosted alternative to Mirakl or Sharetribe. Sellers sign up, list offers and manage their orders in their own vendor panel; you run the marketplace from the admin panel, approve sellers and set commissions; customers buy from many sellers in one cart on the storefront. This template runs Mercur 2.5.0 on Railway as the full stack Mercur's own installer sets up: the backend with both panels, a background worker, the Next.js storefront, Postgres and Redis, with a demo marketplace seeded on the first boot.
 
 This is a community template, not made or supported by the Mercur authors.
 
@@ -51,7 +51,7 @@ Deploy, then give the first boot two or three minutes: the Mercur service migrat
 ### Implementation Details
 
 - **Services:** Mercur (the Medusa backend with Mercur's core, serving the API, the admin panel at `/dashboard` and the vendor panel at `/seller`), Worker (the same image in Medusa's worker mode: subscribers, scheduled jobs and workflow steps), Storefront (Mercur's Next.js B2C storefront), Postgres 17 and Redis 8. Postgres and Redis are reachable only on Railway's private network.
-- **Images:** built from Mercur's own starter (`templates/basic`, what `bun create mercur-app` downloads) and storefront at release 2.4.1, pinned, by this repo's GitHub Actions, so a deploy pulls finished images instead of building on Railway.
+- **Images:** built from Mercur's own starter (`templates/basic`, what `bun create mercur-app` downloads) and storefront at release 2.5.0, pinned, by this repo's GitHub Actions, so a deploy pulls finished images instead of building on Railway.
 - **One image for every domain:** the panels and the storefront are built with placeholder addresses and keys, and each service writes your deploy's values into a fresh copy at boot. Changing a domain variable takes effect on the next restart, with no rebuild.
 - **Server and worker share Redis:** Mercur's starter keeps events, workflows and locks in memory, which works only when one process does everything. This template puts them on Redis so the Worker sees what the Mercur service does.
 - **Postgres without TLS:** Medusa turns on TLS to Postgres in production; Railway's private network has none, so the template switches it off. Set `DATABASE_SSL=true` if you point it at a database that needs TLS.

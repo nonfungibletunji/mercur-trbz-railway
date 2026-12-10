@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && npm install -g bun@1.3.11
 WORKDIR /src
 # upgrade: github mercurjs/mercur
-ARG MERCUR_VERSION=2.4.1
+ARG MERCUR_VERSION=2.5.0
 RUN curl -fsSL --retry 20 --retry-delay 15 --retry-all-errors \
       "https://codeload.github.com/mercurjs/mercur/tar.gz/refs/tags/v${MERCUR_VERSION}" \
     | tar xz --strip-components=3 "mercur-${MERCUR_VERSION}/templates/basic" \
@@ -28,6 +28,14 @@ RUN cmp packages/api/medusa-config.ts /tmp/upstream-medusa-config.ts \
  || { echo "upstream medusa-config.ts changed: merge it into ours and update upstream/"; exit 1; }
 COPY medusa-config.ts packages/api/medusa-config.ts
 
+# Mercur 2.5.0 (mercurjs/mercur#1879): Medusa 2.23's bundled draft-order admin widgets read
+# __AUTH_TYPE__ and __JWT_TOKEN_STORAGE_KEY__, which Mercur's dashboard plugin never defines,
+# so the admin panel renders blank. Define them as Medusa's own bundler does when unset (session
+# auth, default key). The build step below fails if the bundle still references them.
+RUN sed -i "s|^  return {$|  return {\n    define: { __AUTH_TYPE__: 'undefined', __JWT_TOKEN_STORAGE_KEY__: 'undefined' },|" \
+      apps/admin/vite.config.ts \
+ && grep -q "__AUTH_TYPE__: 'undefined'" apps/admin/vite.config.ts
+
 # Hoisted, like npm: the panels import peers (i18next) that bun's isolated layout hides.
 # Hoisting puts eslint's ajv 6 on top, where Medusa's migrator (via ajv-draft-04) needs ajv 8,
 # so pin ajv 8 at the root; bun nests ajv 6 under the packages that want it.
@@ -39,7 +47,8 @@ RUN node -e 'const fs=require("fs");const p=require("./package.json");p.devDepen
 ENV NODE_ENV=production MERCUR_BACKEND_URL=https://mercur-backend-url.invalid
 RUN cd packages/api && bunx mercurjs codegen && cd /src && bun run build \
  && grep -rq "mercur-backend-url.invalid" packages/api/.medusa/server/dashboards/admin/dist \
- && grep -rq "mercur-backend-url.invalid" packages/api/.medusa/server/dashboards/vendor/dist
+ && grep -rq "mercur-backend-url.invalid" packages/api/.medusa/server/dashboards/vendor/dist \
+ && ! grep -rqE "__AUTH_TYPE__|__JWT_TOKEN_STORAGE_KEY__" packages/api/.medusa/server/dashboards/admin/dist
 
 # Install the build artifact's runtime dependencies with the starter's own version pins
 # (its root package.json overrides keep every @medusajs package on one version). Dev

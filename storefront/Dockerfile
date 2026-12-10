@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && npm install -g bun@1.3.11
 WORKDIR /src
 # upgrade: github mercurjs/mercur
-ARG MERCUR_VERSION=2.4.1
+ARG MERCUR_VERSION=2.5.0
 RUN curl -fsSL --retry 20 --retry-delay 15 --retry-all-errors \
       "https://codeload.github.com/mercurjs/mercur/tar.gz/refs/tags/v${MERCUR_VERSION}" \
     | tar xz --strip-components=3 "mercur-${MERCUR_VERSION}/apps/storefront" \
