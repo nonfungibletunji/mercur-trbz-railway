@@ -58,6 +58,14 @@ RUN cd packages/api/.medusa/server \
  && npm install --omit=dev --no-audit --no-fund \
  && mv dashboards dashboards.dist
 
+# Mercur 2.5.0 (mercurjs/mercur#1875): the repoint-inventory-item-sellers data script, which
+# Medusa runs on boot, writes to "inventory_item_seller", the link's query alias. The table
+# Medusa creates for that link is inventory_inventory_item_seller_seller, so the script fails
+# and the server never starts. Point it at the real table; fail if the alias survives.
+RUN f=packages/api/.medusa/server/node_modules/@mercurjs/core/.medusa/server/src/migration-scripts/repoint-inventory-item-sellers.js \
+ && sed -i 's/"inventory_item_seller"/"inventory_inventory_item_seller_seller"/g' "$f" \
+ && ! grep -q '"inventory_item_seller"' "$f"
+
 FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends tini ca-certificates \
  && rm -rf /var/lib/apt/lists/*
