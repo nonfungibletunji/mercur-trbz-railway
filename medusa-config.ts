@@ -58,6 +58,10 @@ module.exports = withMercur({
   featureFlags: {
     seller_registration: true
   },
+  // Railway: Medusa 2.23 loads its Medusa Cloud plugin by default. Its admin widget sits in
+  // the topbar and calls Medusa's own usePermissions, which Mercur's admin never provides,
+  // so every admin page fails to render. It does nothing off Medusa Cloud; this unloads it.
+  plugins: [{ resolve: '@medusajs/cloud', options: { disabled: true } }],
   modules: [
     ...redisModules,
     {

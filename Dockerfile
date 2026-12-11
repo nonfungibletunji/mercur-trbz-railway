@@ -28,14 +28,6 @@ RUN cmp packages/api/medusa-config.ts /tmp/upstream-medusa-config.ts \
  || { echo "upstream medusa-config.ts changed: merge it into ours and update upstream/"; exit 1; }
 COPY medusa-config.ts packages/api/medusa-config.ts
 
-# Mercur 2.5.0 (mercurjs/mercur#1879): Medusa 2.23's bundled draft-order admin widgets read
-# __AUTH_TYPE__ and __JWT_TOKEN_STORAGE_KEY__, which Mercur's dashboard plugin never defines,
-# so the admin panel renders blank. Define them as Medusa's own bundler does when unset (session
-# auth, default key). The build step below fails if the bundle still references them.
-RUN sed -i "s|^  return {$|  return {\n    define: { __AUTH_TYPE__: 'undefined', __JWT_TOKEN_STORAGE_KEY__: 'undefined' },|" \
-      apps/admin/vite.config.ts \
- && grep -q "__AUTH_TYPE__: 'undefined'" apps/admin/vite.config.ts
-
 # Hoisted, like npm: the panels import peers (i18next) that bun's isolated layout hides.
 # Hoisting puts eslint's ajv 6 on top, where Medusa's migrator (via ajv-draft-04) needs ajv 8,
 # so pin ajv 8 at the root; bun nests ajv 6 under the packages that want it.
@@ -45,10 +37,14 @@ RUN node -e 'const fs=require("fs");const p=require("./package.json");p.devDepen
 # The panels bake their backend origin in at build time. Build them against a placeholder and
 # swap in the deploy's own domain at boot (railway-entrypoint.sh), so one image serves every deploy.
 ENV NODE_ENV=production MERCUR_BACKEND_URL=https://mercur-backend-url.invalid
+# Build, then check the admin bundle has one permissions context (Mercur's) and no Medusa admin
+# globals:
+# a Medusa admin widget that brings its own leaves the panel blank (see medusa-config.ts).
 RUN cd packages/api && bunx mercurjs codegen && cd /src && bun run build \
  && grep -rq "mercur-backend-url.invalid" packages/api/.medusa/server/dashboards/admin/dist \
  && grep -rq "mercur-backend-url.invalid" packages/api/.medusa/server/dashboards/vendor/dist \
- && ! grep -rqE "__AUTH_TYPE__|__JWT_TOKEN_STORAGE_KEY__" packages/api/.medusa/server/dashboards/admin/dist
+ && ! grep -rqE "__AUTH_TYPE__|__JWT_TOKEN_STORAGE_KEY__" packages/api/.medusa/server/dashboards/admin/dist \
+ && [ "$(grep -rho "usePermissions must be used" packages/api/.medusa/server/dashboards/admin/dist | wc -l)" = 1 ]
 
 # Install the build artifact's runtime dependencies with the starter's own version pins
 # (its root package.json overrides keep every @medusajs package on one version). Dev
