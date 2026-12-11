@@ -10,7 +10,7 @@
         "restartPolicyType": "ON_FAILURE",
         "restartPolicyMaxRetries": 10
       },
-      "source": { "image": "ghcr.io/two-workspaces/mercur:2e82eb6" },
+      "source": { "image": "ghcr.io/two-workspaces/mercur:8a1056c" },
       "networking": { "serviceDomains": { "<hasDomain>": {} } },
       "volumeMounts": {
         "479ad3a0-d3d3-4007-8994-84ec763843a8": { "mountPath": "/app/static" }
@@ -43,7 +43,7 @@
         "restartPolicyType": "ON_FAILURE",
         "restartPolicyMaxRetries": 10
       },
-      "source": { "image": "ghcr.io/two-workspaces/mercur:2e82eb6" },
+      "source": { "image": "ghcr.io/two-workspaces/mercur:8a1056c" },
       "networking": { "serviceDomains": {} },
       "variables": {
         "PORT": { "defaultValue": "9000", "description": "Internal port. Leave it at 9000.", "isOptional": false },
@@ -68,7 +68,7 @@
         "restartPolicyType": "ON_FAILURE",
         "restartPolicyMaxRetries": 10
       },
-      "source": { "image": "ghcr.io/two-workspaces/mercur-storefront:2e82eb6" },
+      "source": { "image": "ghcr.io/two-workspaces/mercur-storefront:8a1056c" },
       "networking": { "serviceDomains": { "<hasDomain>": {} } },
       "variables": {
         "PORT": { "defaultValue": "8000", "description": "Port the storefront listens on. Leave it at 8000.", "isOptional": false },
